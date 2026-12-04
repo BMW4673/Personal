@@ -1,0 +1,27 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment & local secrets
+.env
+*.local.json
+
+# Databases & logs
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+*.duckdb*
+*.log
+*.jsonl
+
+# OS & Editors
+.DS_Store
+.vscode/
+.aider*
+
+# macOS app bundles
+*.app/

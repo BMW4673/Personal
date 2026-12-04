@@ -1,0 +1,11 @@
+[Unit]
+Description=Health-Ops Daily Withings Sleep API Fallback Poller
+After=network.target health-ops-web.service
+
+[Service]
+Type=oneshot
+User=your-user
+Group=your-user
+WorkingDirectory=/opt/health-ops
+ExecStart=/opt/health-ops/venv/bin/python3 scripts/ingest_withings.py
+Environment=PYTHONPATH=/opt/health-ops

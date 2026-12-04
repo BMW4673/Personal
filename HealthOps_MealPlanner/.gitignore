@@ -1,0 +1,30 @@
+# Secrets and local configurations
+config/config.yaml
+
+# SQLite databases & caches
+db/*.db
+db/*.db-wal
+db/*.db-shm
+db/*.json
+*.db
+
+# Runtime screenshots
+static/aldi_*.png
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+
+# Playwright & browser state
+.browser_profile/
+
+# Logs
+*.log
+
+# OS & Editor
+.DS_Store
+*.swp
+*.swo

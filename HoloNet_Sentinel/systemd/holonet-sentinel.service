@@ -1,0 +1,17 @@
+[Unit]
+Description=HoloNet Sentinel Web Configuration & Curfew Defense Portal
+After=network.target
+
+[Service]
+Type=simple
+User=your-user
+WorkingDirectory=/opt/holonet-sentinel
+ExecStart=/usr/bin/python3 /opt/holonet-sentinel/sentinel_web.py
+Restart=always
+RestartSec=5
+Environment=SENTINEL_PORT=8650
+Environment=PIHOLE_ETC_DIR=/etc/pihole
+Environment=HOLONET_TIMEZONE=America/Chicago
+
+[Install]
+WantedBy=multi-user.target

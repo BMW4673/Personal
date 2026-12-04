@@ -1,0 +1,6 @@
+# Runtime whitelist, threat logs, and Hailo logs
+whitelist.txt
+threat_history.jsonl
+*.log
+__pycache__/
+*.py[cod]

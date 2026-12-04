@@ -1,0 +1,10 @@
+[Unit]
+Description=Nightly 7:00 PM Family Dinner Rating Poller
+After=network.target
+
+[Service]
+Type=oneshot
+User=your-user
+WorkingDirectory=/opt/health-ops
+Environment=PYTHONPATH=/opt/health-ops
+ExecStart=/opt/health-ops/venv/bin/python3 /opt/health-ops/scripts/nightly_rating_poll.py

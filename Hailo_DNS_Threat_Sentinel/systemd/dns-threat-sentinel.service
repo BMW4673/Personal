@@ -1,0 +1,18 @@
+[Unit]
+Description=DNS Threat & DGA Anomaly Classifier (Optional Hailo-8 NPU Acceleration)
+After=network.target
+
+[Service]
+Type=simple
+User=your-user
+WorkingDirectory=/opt/dns-threat-sentinel
+Environment=BIND_HOST=127.0.0.1
+Environment=DNS_THREAT_PORT=9129
+Environment=PIHOLE_FTL_DB=/etc/pihole/pihole-FTL.db
+Environment=HAILO_MODEL_PATH=/usr/share/hailo-models/yolov8s_h8.hef
+ExecStart=/usr/bin/python3 /opt/dns-threat-sentinel/dns_threat_classifier.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

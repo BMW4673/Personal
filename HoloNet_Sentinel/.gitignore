@@ -1,0 +1,9 @@
+# Sensitive household configuration and runtime violation logs
+config/sentinel.config.json
+config/parental_lock.json
+violations_30d.json
+
+# Runtime logs and caches
+*.log
+__pycache__/
+*.py[cod]

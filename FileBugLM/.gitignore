@@ -1,0 +1,30 @@
+# Environment & secrets
+.env
+
+# Python virtual environments & caches
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local runtime state & databases
+data/*
+!data/.gitkeep
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+*.log
+*.jsonl
+folder_picker_request.json
+folder_picker_response.json
+
+# Personal tag taxonomy & compiled macOS app bundle
+Tag_Metadata.rtf
+Launch_FileBug.app/
+
+# OS / Editor
+.DS_Store
+.vscode/
+.aider*

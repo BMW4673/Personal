@@ -1,0 +1,38 @@
+diet:
+  type: low-fodmap
+  high_protein: true
+  low_carb: true
+  dairy_free: false
+  max_prep_minutes: 30
+  chef: Chef
+cooking_tools:
+- stove
+- oven
+- instant_pot
+- sous_vide
+- air_fryer
+- sandwich_press
+- rice_cooker
+- ice_cream_maker
+grocery_stores:
+- aldi
+meal_preferences: High protein
+exclusions:
+- asparagus
+- fish
+- pork
+- cilantro
+- bok choy
+aldi_inventory:
+  strict_grounding: true
+  disallowed_ingredients:
+  - asparagus
+  - fish
+  - pork
+  - cilantro
+  - bok choy
+plan_duration_days: 4
+candidates_count: 6
+schedule_prep:
+  default_prep_start: '17:30'
+  dinner_target: '18:00'

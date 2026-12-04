@@ -1,0 +1,83 @@
+{
+  "general": {
+    "product_name": "HoloNet Sentinel",
+    "timezone": "America/Chicago",
+    "log_file": "/var/log/kids_device_sentinel.log",
+    "ollama_url": "http://localhost:11434/api/generate",
+    "ollama_model": "llama3.2:3b",
+    "ca_portal_url": ""
+  },
+  "pihole_sync": {
+    "ssh_target": "",
+    "ssh_key": "~/.ssh/id_ed25519"
+  },
+  "bluebubbles": {
+    "server_url": "http://bluebubbles.local:1234",
+    "password": "YOUR_BLUEBUBBLES_PASSWORD_HERE"
+  },
+  "executive_briefing": {
+    "enabled": true,
+    "schedule_time": "06:30",
+    "silence_when_clean": true,
+    "recipients": [
+      {
+        "name": "Parent 1",
+        "phone": "+15551234567",
+        "guid": "iMessage;-;+15551234567"
+      },
+      {
+        "name": "Parent 2",
+        "phone": "555-987-6543",
+        "guid": "iMessage;-;+15559876543"
+      }
+    ]
+  },
+  "school_calendar": {
+    "calendar_url": "https://school.example.edu/calendar.ics",
+    "cache_path": "/opt/services/pihole/etc-pihole/school_calendar.ics",
+    "early_release_dismissal": "11:30",
+    "standard_dismissal": "14:30"
+  },
+  "policy_rules": {
+    "bedtime": {
+      "school_night_start": "22:00",
+      "weekend_start": "23:00",
+      "start": "22:00",
+      "end": "08:00"
+    },
+    "gaming": {
+      "weekday_blocked": true,
+      "friday_dismissal_unlock": true,
+      "weekend_allowed": true
+    },
+    "cooldown_seconds": 1500,
+    "standby_exempt_ips": []
+  },
+  "parent_security": {
+    "enabled": true,
+    "parent_pin": "0000",
+    "parent_password": "CHANGE_ME",
+    "mask_adult_content": true,
+    "threat_alert_acknowledged": false
+  },
+  "children": [
+    {
+      "name": "Child 1",
+      "guid": "iMessage;-;child1@example.com",
+      "fallback_guid": null,
+      "ips": ["192.168.0.40"],
+      "macs": ["00:11:22:33:44:55"],
+      "mdns_keywords": ["child1"],
+      "securly_tokens": ["token-placeholder-1"]
+    },
+    {
+      "name": "Child 2",
+      "guid": "iMessage;-;+15550001111",
+      "fallback_guid": "iMessage;-;child2@example.com",
+      "ips": ["192.168.0.31"],
+      "macs": ["aa:bb:cc:dd:ee:ff"],
+      "mdns_keywords": ["child2"],
+      "securly_tokens": ["token-placeholder-2"]
+    }
+  ]
+}

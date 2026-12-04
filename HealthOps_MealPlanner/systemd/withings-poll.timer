@@ -1,0 +1,9 @@
+[Unit]
+Description=Trigger Withings Sleep API Ingestion at 06:45 Daily
+
+[Timer]
+OnCalendar=*-*-* 06:45:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

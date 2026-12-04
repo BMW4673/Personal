@@ -1,0 +1,9 @@
+[Unit]
+Description=Trigger Health-Ops Daily Morning Briefing at 07:00 M-F
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 07:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

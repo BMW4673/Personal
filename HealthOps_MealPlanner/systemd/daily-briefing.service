@@ -1,0 +1,11 @@
+[Unit]
+Description=Health-Ops Daily Biometric Briefing Evaluation
+After=network.target health-ops-web.service
+
+[Service]
+Type=oneshot
+User=your-user
+Group=your-user
+WorkingDirectory=/opt/health-ops
+ExecStart=/opt/health-ops/venv/bin/python3 scripts/daily_summary.py
+Environment=PYTHONPATH=/opt/health-ops

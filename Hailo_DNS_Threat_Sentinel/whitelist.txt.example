@@ -1,0 +1,4 @@
+# One domain or suffix per line to exclude legitimate high-entropy CDN/app hosts
+# Example:
+# cloudfront.net
+# akamaiedge.net

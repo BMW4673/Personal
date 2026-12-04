@@ -1,0 +1,45 @@
+network:
+  app_host: 127.0.0.1
+  app_port: 8420
+  remote_url: http://localhost:8420/
+  ios_bundle_prefix: com.example.mealplanner
+  chef_name: Primary Chef
+  # Print pipeline (defaults to local CUPS on 127.0.0.1; set print_host/print_ssh_user for a remote CUPS host)
+  print_host: 127.0.0.1
+  print_cups_port: 631
+  print_ssh_user: ""
+  printer_queue: Default_Printer
+  # Local or optional remote OpenAI-compatible Ollama/LLM gateway
+  local_llm_url: http://127.0.0.1:11434
+  remote_llm_url: ""
+  remote_llm_model: ""
+  # Optional BlueBubbles server for SMS/iMessage polls & webhook replies
+  bluebubbles_url: http://bluebubbles.local:1234
+  bluebubbles_password: YOUR_BLUEBUBBLES_PASSWORD
+  recipient_guid: iMessage;-;+15551234567
+  authorized_senders:
+  - your.email@example.com
+family_recipients:
+- name: Primary Chef
+  contact: your.email@example.com
+  guid: iMessage;-;+15551234567
+nightly_poll:
+  enabled: true
+  time: '19:00'
+  reminder_window_hours: 4
+aldi:
+  username: your_aldi_username@example.com
+  password: your_aldi_password
+  store_url: https://shop.aldi.us
+  session_cookie: ""
+withings:
+  client_id: ""
+  client_secret: ""
+  refresh_token: ""
+thresholds:
+  readiness_under_recovery: 120.0
+  readiness_optimal: 180.0
+  step_baseline: 10000
+  zone2_recovery_steps: 12000
+calendar:
+  feed_url: ""
