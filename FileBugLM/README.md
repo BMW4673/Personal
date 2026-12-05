@@ -1,12 +1,12 @@
 # FileBugLM
 
-FileBugLM is an automated macOS document classification, deduplication, version-archiving, and Finder Smart Folder engine powered by a local LLM (Ollama / OpenAI-compatible API) and FastAPI.
+FileBugLM is an automated macOS document classification, deduplication, version-archiving, and Finder Smart Folder engine powered by on-device **Apple Intelligence** (`FoundationModels` via `apple_inference`, with optional Ollama / OpenAI-compatible fallback) and FastAPI.
 
 ---
 
 ## Features
 
-- **Local LLM Tagging (`filebug_core.py`):** Extracts text from PDF, Office (`.docx`, `.doc`, `.rtf`), iWork (`.pages`, `.numbers`, `.key`), and plain-text/code files, then classifies documents against your hierarchical RTF tag taxonomy.
+- **On-Device Apple Intelligence Tagging (`filebug_core.py`, `apple_inference/`):** Extracts text from PDF, Office (`.docx`, `.doc`, `.rtf`), iWork (`.pages`, `.numbers`, `.key`), and plain-text/code files, then classifies documents against your hierarchical RTF tag taxonomy on-device (with automatic filename-only fallback and optional OpenAI-compatible mode).
 - **Native macOS Finder Tags & Smart Folders:** Applies tags via the macOS `tag` CLI (`brew install tag`) and generates `.savedSearch` Smart Folders in `<FILEBUG_WATCH_DIR>/!Smart Folders`.
 - **Exact Duplicate & Iterative Version Archiving:** Detects exact SHA-256 duplicates (`_Archive/Duplicates/`) and older iterative revisions (`_Archive/Versions/`), keeping the newest copy active.
 - **FastAPI Web Dashboard (`agent.py`):** Displays processed/pending/duplicate/untaggable metrics, tag distribution & age stats, suggested new tag approvals, folder selection, and live scan progress on `127.0.0.1:8000`.
@@ -25,6 +25,7 @@ FileBugLM/
 ├── generate_smart_folders.py    # Standalone .savedSearch Smart Folder generator
 ├── start_dashboard.sh           # Helper script to activate venv and launch agent.py
 ├── tag_listener.sh              # Host listener for tag_queue.jsonl & Finder folder picker
+├── apple_inference/             # Swift FoundationModels CLI for on-device Apple Intelligence
 ├── Launch_FileBug.applescript   # AppleScript launcher (can be compiled to Launch_FileBug.app)
 ├── Tag_Metadata.example.rtf     # Sample hierarchical tag taxonomy (copy to Tag_Metadata.rtf)
 ├── .env.example                 # Environment variable template (copy to .env)
@@ -37,9 +38,9 @@ FileBugLM/
 
 ## Prerequisites
 
-- **macOS** (recommended for native `textutil`, `mdimport`, `mdls`, `tag`, and `.savedSearch` Smart Folders; core Python scanning and PDF/text extraction also work on Linux).
+- **macOS 26+** with Apple Intelligence enabled (or Linux / older macOS using `LLM_BACKEND=openai` with Ollama)
+- **Swift 6.3+ / Xcode 26+** (to build `./apple_inference` on macOS)
 - **Python 3.10+**
-- **Ollama** (or any OpenAI-compatible `/v1/chat/completions` endpoint) running locally with a pulled model (default `gemma2:9b`).
 - **`tag` CLI** (for writing Finder tags on macOS):
   ```bash
   brew install tag
@@ -49,9 +50,10 @@ FileBugLM/
 
 ## Setup
 
-### 1. Install Python Dependencies
+### 1. Build `apple_inference` & Install Python Dependencies
 
 ```bash
+cd apple_inference && swift build -c release && cd ..
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
@@ -64,7 +66,7 @@ cp .env.example .env
 cp Tag_Metadata.example.rtf Tag_Metadata.rtf
 ```
 
-Edit `.env` to set `FILEBUG_WATCH_DIR` (defaults to `~/Documents`; for iCloud Drive on macOS, set `~/Library/Mobile Documents/com~apple~CloudDocs`) and your `OLLAMA_URL` / `OLLAMA_MODEL`.
+Edit `.env` to set `FILEBUG_WATCH_DIR` (defaults to `~/Documents`; for iCloud Drive on macOS, set `~/Library/Mobile Documents/com~apple~CloudDocs`). By default `LLM_BACKEND=apple-intelligence` uses the compiled `apple_inference` CLI on-device; set `LLM_BACKEND=openai` along with `OLLAMA_URL` / `OLLAMA_MODEL` if you prefer an HTTP endpoint.
 
 Edit `Tag_Metadata.rtf` in TextEdit (using top-level lines for parent categories and indented lines for sub-tags) to define your personal tag vocabulary.
 
@@ -80,8 +82,10 @@ Edit `Tag_Metadata.rtf` in TextEdit (using top-level lines for parent categories
 | `FILEBUG_TAG_BIN` | `/opt/homebrew/bin/tag` | Path to the `tag` CLI binary |
 | `FILEBUG_HOST` | `127.0.0.1` | FastAPI listen address |
 | `FILEBUG_PORT` | `8000` | FastAPI listen port |
-| `OLLAMA_URL` | `http://localhost:11434` | Ollama base URL (or full `/v1/chat/completions` endpoint) |
-| `OLLAMA_MODEL` | `gemma2:9b` | Model name passed to the chat completions API |
+| `LLM_BACKEND` | `apple-intelligence` | Classification engine: `apple-intelligence` (default) or `openai` |
+| `APPLE_INFERENCE_BIN` | Auto-detected | Path to compiled `apple_inference` CLI (checks `PATH`, `~/.local/bin`, `./apple_inference/.build`) |
+| `OLLAMA_URL` | `http://localhost:11434` | Ollama base URL (used only when `LLM_BACKEND=openai`) |
+| `OLLAMA_MODEL` | `gemma2:9b` | Model name passed to chat completions API (when `LLM_BACKEND=openai`) |
 
 ---
 

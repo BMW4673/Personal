@@ -71,6 +71,8 @@ TAG_FILE = os.path.expanduser(
 )
 EXAMPLE_TAG_FILE = os.path.join(APP_DIR, "Tag_Metadata.example.rtf")
 TAG_EXE = os.getenv("FILEBUG_TAG_BIN", os.getenv("TAG_EXE", shutil.which("tag") or "/opt/homebrew/bin/tag"))
+LLM_BACKEND = os.getenv("LLM_BACKEND", "apple-intelligence").strip().lower()
+APPLE_INFERENCE_BIN = os.path.expanduser(os.getenv("APPLE_INFERENCE_BIN", ""))
 OLLAMA_BASE_URL = os.getenv("OLLAMA_URL", os.getenv("LLM_URL", "http://localhost:11434"))
 LLM_URL = _resolve_chat_url(OLLAMA_BASE_URL)
 LLM_MODEL = os.getenv("OLLAMA_MODEL", os.getenv("LLM_MODEL", "gemma2:9b"))
@@ -409,10 +411,86 @@ def apply_macos_tags(filepath, tags):
 
 
 # ---------------------------------------------------------------------------
-# LLM Classification
+# LLM Classification (Apple Intelligence default + optional OpenAI fallback)
 # ---------------------------------------------------------------------------
+def _resolve_apple_inference_bin():
+    """Locate the compiled Swift apple_inference CLI binary."""
+    candidates = [
+        APPLE_INFERENCE_BIN,
+        shutil.which("apple_inference"),
+        os.path.expanduser("~/.local/bin/apple_inference"),
+        os.path.join(BASE_DIR, "apple_inference", ".build", "release", "apple_inference"),
+        os.path.join(BASE_DIR, "apple_inference", ".build", "out", "Products", "Release", "apple_inference"),
+    ]
+    for path in candidates:
+        if path and os.path.isfile(path) and os.access(path, os.X_OK):
+            return path
+    raise FileNotFoundError(
+        "apple_inference binary not found; build ./apple_inference or set APPLE_INFERENCE_BIN"
+    )
+
+
+def _parse_llm_json(raw_text):
+    """Extract and normalize the JSON classification payload from model output."""
+    content = (raw_text or "").strip()
+    if "```json" in content:
+        content = content.split("```json", 1)[1].split("```", 1)[0].strip()
+    elif "```" in content:
+        content = content.split("```", 1)[1].split("```", 1)[0].strip()
+
+    if not content.startswith("{"):
+        match = re.search(r"\{.*\}", content, re.DOTALL)
+        if match:
+            content = match.group(0)
+
+    data = json.loads(content)
+    tags = data.get("tags") or []
+    if not isinstance(tags, list):
+        tags = [str(tags)]
+    return {
+        "purpose": str(data.get("purpose") or "").strip(),
+        "tags": [str(t).strip() for t in tags if str(t).strip()][:3],
+        "suggested_new_tag": data.get("suggested_new_tag") or None,
+    }
+
+
+def _invoke_apple_intelligence(prompt, instructions, timeout=45):
+    """Run on-device Apple Intelligence inference via the apple_inference binary."""
+    bin_path = _resolve_apple_inference_bin()
+    payload = json.dumps({"prompt": prompt, "instructions": instructions})
+    res = subprocess.run(
+        [bin_path, "--json"],
+        input=payload,
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+    )
+    if res.returncode != 0:
+        err = (res.stderr or res.stdout or f"exit {res.returncode}").strip()
+        raise RuntimeError(err)
+
+    outer = json.loads(res.stdout)
+    return _parse_llm_json(outer.get("response", ""))
+
+
+def _invoke_openai_compatible(prompt, instructions, timeout=25):
+    """Fallback OpenAI-compatible / Ollama chat completions request."""
+    payload = {
+        "model": LLM_MODEL,
+        "messages": [
+            {"role": "system", "content": instructions},
+            {"role": "user", "content": prompt},
+        ],
+        "temperature": 0.1,
+    }
+    resp = requests.post(LLM_URL, json=payload, timeout=timeout)
+    resp.raise_for_status()
+    content = resp.json()["choices"][0]["message"]["content"]
+    return _parse_llm_json(content)
+
+
 def analyze_with_llm(text, filename, available_tags):
-    """Query local LLM to classify document purpose and select 1-3 taxonomy tags."""
+    """Classify document purpose and select 1-3 taxonomy tags using Apple Intelligence or OpenAI fallback."""
     categories_summary = json.dumps(available_tags)
     system_prompt = f"""You are an expert file classification and tagging assistant.
 Existing Tag Categories & Vocabulary: {categories_summary}
@@ -430,25 +508,21 @@ JSON format:
   "suggested_new_tag": null
 }}
 """
-    payload = {
-        "model": LLM_MODEL,
-        "messages": [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": f"Filename: {filename}\n\nContent:\n{text}"}
-        ],
-        "temperature": 0.1
-    }
+    content_snippet = (text or "").strip()
+    user_prompt = f"Filename: {filename}\n\nContent:\n{content_snippet}" if content_snippet else f"Filename: {filename}"
 
     try:
-        resp = requests.post(LLM_URL, json=payload, timeout=25)
-        content = resp.json()['choices'][0]['message']['content'].strip()
-        if "```json" in content:
-            content = content.split("```json")[1].split("```")[0].strip()
-        elif "```" in content:
-            content = content.split("```")[1].split("```")[0].strip()
-        return json.loads(content)
-    except Exception as e:
-        print(f"⚠️ LLM analysis fallback for {filename}: {e}")
+        if LLM_BACKEND in ("openai", "ollama", "http"):
+            return _invoke_openai_compatible(user_prompt, system_prompt)
+        return _invoke_apple_intelligence(user_prompt, system_prompt)
+    except Exception as first_err:
+        if LLM_BACKEND not in ("openai", "ollama", "http") and content_snippet:
+            try:
+                fallback_prompt = f"Filename: {filename}\nClassify this file based only on its filename."
+                return _invoke_apple_intelligence(fallback_prompt, system_prompt)
+            except Exception:
+                pass
+        print(f"⚠️ LLM analysis fallback for {filename}: {first_err}")
         return {"purpose": f"Document {filename}", "tags": [], "suggested_new_tag": None}
 
 

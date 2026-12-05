@@ -21,6 +21,7 @@ from filebug_core import (
     DB_PATH,
     TAG_FILE,
     EXAMPLE_TAG_FILE,
+    LLM_BACKEND,
     LLM_URL,
     LLM_MODEL,
     ALLOWED_EXTENSIONS,
@@ -50,7 +51,10 @@ print(f"🚀 FileBugLM Base Directory: {BASE_DIR}")
 print(f"📂 Watch Directory: {WATCH_DIR}")
 print(f"📁 Database Path: {DB_PATH}")
 print(f"🏷️  Tag File: {TAG_FILE}")
-print(f"🤖 LLM Endpoint: {LLM_URL} ({LLM_MODEL})")
+if LLM_BACKEND in ("openai", "ollama", "http"):
+    print(f"🤖 LLM Endpoint: {LLM_URL} ({LLM_MODEL})")
+else:
+    print("🤖 LLM Backend: Apple Intelligence (apple_inference)")
 
 # Global State
 scan_progress = {"total": 0, "current": 0, "is_running": False}

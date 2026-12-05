@@ -20,9 +20,10 @@ data/*
 folder_picker_request.json
 folder_picker_response.json
 
-# Personal tag taxonomy & compiled macOS app bundle
+# Personal tag taxonomy & compiled macOS app bundle / Swift build
 Tag_Metadata.rtf
 Launch_FileBug.app/
+apple_inference/.build/
 
 # OS / Editor
 .DS_Store
